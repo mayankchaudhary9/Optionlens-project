@@ -8,13 +8,57 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum LegPosition {
+  BUY
+  SELL
+}
+
+enum OptionType {
+  CE
+  PE
+}
+
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String     @id @default(uuid())
+  name       String
+  email      String     @unique
+  password   String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  strategies Strategy[]
 
   @@map("users")
+}
+
+model Strategy {
+  id         String        @id @default(uuid())
+  userId     String
+  snapshotId String
+  name       String
+  symbol     String
+  expiry     String
+  spotPrice  Float
+  lotSize    Int
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  legs       StrategyLeg[]
+
+  @@index([userId])
+  @@map("strategies")
+}
+
+model StrategyLeg {
+  id         String      @id @default(uuid())
+  strategyId String
+  legOrder   Int
+  position   LegPosition
+  optionType OptionType
+  strike     Float
+  lots       Int
+  ltp        Float
+  strategy   Strategy    @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+
+  @@index([strategyId])
+  @@map("strategy_legs")
 }
